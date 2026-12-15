@@ -1,0 +1,9 @@
+build/
+dist/
+third_party/
+*.log
+*.user
+.vs/
+.DS_Store
+__pycache__/
+*.pyc
