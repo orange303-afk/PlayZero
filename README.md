@@ -1,135 +1,138 @@
 # PlayZero 0.1.0
 
-Минималистичный аудиоплеер для Windows: компактное окно со стеклянным фоном, живой волновой визуализацией и мгновенным воспроизведением файла.
+A minimal audio player for Windows and macOS: a compact frosted-glass window, live audio-reactive waves, and instant playback.
 
-Первый рабочий билд реализован на нативном C++20: **Win32 + Direct2D/DirectWrite + DirectComposition**, звук — **WASAPI shared mode**, декодирование — **FFmpeg** (LGPL shared build). JUCE не используется.
+The Windows build is native C++20: **Win32 + Direct2D/DirectWrite + DirectComposition**, audio through **WASAPI shared mode**, decoding through **FFmpeg** (LGPL shared build). JUCE is not used.
 
-## Что уже работает
+The macOS build is native **AppKit / QuartzCore + CoreAudio AudioUnit + FFmpeg**, also without JUCE. The app and all required FFmpeg libraries are packaged into a self-contained `PlayZero.app` bundle.
 
-- Запуск с файлом из Проводника или командной строки; автовоспроизведение сразу после открытия. Поддержка Unicode-путей и путей с пробелами.
-- Один экземпляр приложения: повторный запуск с другим файлом переключает трек в уже открытом окне.
-- Перетаскивание файла в окно.
-- Play / Pause / Loop, перемотка и громкость:
-  - клик и перетаскивание по полосе перемотки;
-  - клик и перетаскивание по столбику громкости, а также колесо мыши над ним (шаг 5%) и над полосой перемотки (шаг 5 секунд);
-  - стрелки `←` / `→` — перемотка на 5 секунд, `↑` / `↓` — громкость на 5%, `Space` — play/pause.
-- Плавные переходы play/pause/seek/loop: короткий fade 8 мс без щелчков.
-- Отображение `Артист - Название` из тегов; если тегов нет — имя файла с расширением. Клик по подписи переключает режим, когда доступны оба варианта. Ширина подписи ограничена 300 DIP: длинный заголовок обрезается многоточием, а справа остаётся свободная область для перетаскивания окна.
-- Визуализация из полупрозрачных голубых/сиреневых лент построена на живом спектре сигнала (FFT): бас слева, высокие частоты справа. Спектр дополнительно сглаживается по частоте, края лент строятся плавными кривыми Безье, поэтому на горизонтали нет изломов. Форма лент и их амплитуда зависят от частот трека и громкости, на паузе и при нулевой громкости они затухают.
-- Двойной клик по заголовку сворачивает плеер в компактную полосу 519 × 44 DIP: кнопка play/pause, время и полоса прокрутки. Двойной клик по свёрнутому плееру разворачивает полное окно обратно.
-- При перетаскивании окно примагничивается к краям рабочей области текущего монитора, если до края осталось не более 10 физических пикселей (сверху, снизу, слева, справа).
-- Время трека (текущее и общее) выровнено по вертикальному центру полосы прокрутки в полном и компактном режимах.
-- Кнопки play/pause/loop подсвечиваются при наведении; активное состояние (играет/пауза/loop) выделено акцентным цветом.
-- Контекстное меню по правому клику:
-  - **Always on top** — поверх всех окон, состояние сохраняется;
-  - **Show only in system tray** — заменяет кнопку на панели задач значком в области уведомлений. Само окно остаётся на экране;
-  - **Focus on loading** — с галочкой: при открытии файла фокус переходит к окну плеера (в том числе в уже запущенном экземпляре). Без галочки фокус остаётся на окне, из которого открыли файл; настройка сохраняется;
-  - **Scale** — подменю масштаба интерфейса: `50%`, `75%`, `100%`, `125%`, `150%`, `200%`. Масштабируются окно, все элементы, компактная полоса и About; выбор сохраняется;
-  - **Make default player** — открывает системную страницу «Приложения по умолчанию» с PlayZero;
-  - **File association** — окно выбора форматов с чекбоксами, `Select all`, `Deselect all`, `OK`, `Cancel`;
-  - **About** — полупрозрачное матовое окно с автором, ссылками и поддержкой; открывается поверх плеера по центру.
-- `Esc` закрывает плеер. При следующем запуске восстанавливаются положение окна, масштаб, громкость, loop, always on top, focus on loading и режим трея.
-- Установщик для текущего пользователя (без прав администратора), ярлык в меню «Пуск», запись в «Установленные приложения», удаление.
+## What works (Windows)
 
-## Интерфейс
+- Open a file from Explorer or the command line; playback starts automatically. Unicode paths and paths with spaces are supported.
+- Single-instance app: launching it again with another file switches the track in the already open window.
+- Drag and drop a file onto the window.
+- Play / Pause / Loop, seeking, and volume:
+  - click and drag on the seek bar;
+  - click and drag on the volume column, or use the mouse wheel over it (5% steps) and over the seek bar (5-second steps);
+  - `←` / `→` seek by 5 seconds, `↑` / `↓` change volume by 5%, `Space` toggles play/pause.
+- Smooth play/pause/seek/loop transitions: a short 8 ms fade with no clicks.
+- Displays `Artist - Title` from tags; if tags are missing, shows the filename with extension. Clicking the caption toggles between the two modes when both are available. Caption width is capped at 300 DIP: long titles are truncated with an ellipsis, leaving free space on the right for dragging the window.
+- Translucent blue/lilac visualizer ribbons driven by the live audio spectrum (FFT): bass on the left, treble on the right. The spectrum is smoothed across frequency and ribbon edges are built from smooth Bezier curves, so there are no horizontal kinks. Ribbon shape and amplitude depend on the track's frequencies and volume; they decay on pause and at zero volume.
+- Double-click the title bar to collapse the player into a compact 519 × 44 DIP strip with only a play/pause button, time, and seek bar. Double-click the collapsed player to expand it back.
+- While dragging, the window snaps magnetically to the current monitor's work-area edges when it comes within 10 physical pixels of an edge (top, bottom, left, or right).
+- Track time (current and total) is vertically centered on the seek bar in both full and compact modes.
+- Play/pause/loop buttons highlight on hover; the active state (playing/paused/loop) uses the accent color.
+- Right-click context menu:
+  - **Always on top** — keeps the player above other windows; persisted.
+  - **Show only in system tray** — replaces the taskbar button with a notification-area icon. The window itself stays visible.
+  - **Focus on loading** — checked: opening a file moves focus to the player window, including an already running instance. Unchecked: focus stays on the window the file was opened from. Persisted.
+  - **Scale** — UI scale submenu: `50%`, `75%`, `100%`, `125%`, `150%`, `200%`. Scales the window, all UI elements, the compact strip, and About; persisted.
+  - **Make default player** — opens the Windows Default Apps page for PlayZero.
+  - **File association** — format picker with checkboxes, `Select all`, `Deselect all`, `OK`, `Cancel`.
+  - **About** — translucent frosted window with author, links, and support; opens centered over the player.
+- `Esc` closes the player. The next launch restores window position, scale, volume, loop, always on top, focus on loading, and tray mode.
+- Per-user installer (no administrator rights), Start Menu shortcut, entry in Installed Apps, and uninstaller.
 
-Размер окна и компоновка взяты из эскиза Figma `PlayZero` (519 × 141 DIP):
+## Interface
 
-- сверху — название трека (до 300 DIP, с многоточием), свободная полоса для перетаскивания и кнопка закрытия `×`;
-- слева — иконки Play, Pause, Loop;
-- справа — узкая шкала громкости из 8 одинаковых тонких штрихов, сдвинутая к правому краю;
-- снизу — текущее время, полоса перемотки с круглым бегунком, длительность;
-- в центре — волны визуализации.
+The window size and layout follow the Figma `PlayZero` sketch (519 × 141 DIP):
 
-Фон окна — размытие рабочего стола с полупрозрачной подложкой. Если DirectComposition недоступен, используется обычный Direct2D HWND-рендер. About открывается поверх плеера по центру, с тем же размытием фона и полупрозрачной подложкой; `Esc` закрывает только About.
+- top: track title (up to 300 DIP, with ellipsis), free drag area, and close button `×`;
+- left: Play, Pause, and Loop icons;
+- right: narrow volume scale made of 8 equal thin ticks, aligned to the right edge;
+- bottom: current time, seek bar with a round thumb, and duration;
+- center: visualization waves.
 
-## Установка и запуск
+The window background is desktop blur with a translucent tint. If DirectComposition is unavailable, it falls back to a regular Direct2D HWND render target. About opens centered over the player with the same background blur and translucent tint; `Esc` closes only About.
 
-Готовый архив: `dist\PlayZero-0.1.0-win64.zip` (или папка `dist\PlayZero`).
+## Installation and run (Windows)
 
-1. Распаковать архив в любую папку.
-2. Запустить `Install.cmd` (или `powershell -ExecutionPolicy Bypass -File install.ps1`).
-   - Приложение копируется в `%LOCALAPPDATA%\Programs\PlayZero`.
-   - Создаётся ярлык в меню «Пуск».
-   - Регистрируются возможности для 57 поддерживаемых расширений (пользовательские ключи HKCU, без администратора). Ассоциированные файлы получают иконку `playzero-file.ico` (встроенный ресурс 102): белый документ с тройным знаком Play.
-3. Чтобы сделать PlayZero плеером по умолчанию: правый клик по окну → **Make default player** и выбрать PlayZero в Windows. Либо правый клик → **File association**, отметить нужные форматы, `OK`, затем **Make default player**.
+Ready archive: `dist\PlayZero-0.1.0-win64.zip` (or the `dist\PlayZero` folder).
 
-Без установки можно запустить `build\Release\PlayZero.exe` (рядом должны лежать DLL FFmpeg). Для очистки тестовых записей реестра: `PlayZero.exe --unregister`.
+1. Extract the archive to any folder.
+2. Run `Install.cmd` (or `powershell -ExecutionPolicy Bypass -File install.ps1`).
+   - The app is copied to `%LOCALAPPDATA%\Programs\PlayZero`.
+   - A Start Menu shortcut is created.
+   - Capabilities for 57 supported extensions are registered under HKCU (no administrator rights). Associated files get the `playzero-file.ico` icon (embedded resource 102): a white document with the triple Play mark.
+3. To make PlayZero the default player: right-click the window → **Make default player** and select PlayZero in Windows. Or right-click → **File association**, select formats, `OK`, then **Make default player**.
 
-## Версия для macOS
+You can also run `build\Release\PlayZero.exe` without installing it (the FFmpeg DLLs must sit next to it). To clean test registry entries: `PlayZero.exe --unregister`.
 
-Нативная сборка для Apple Silicon (arm64, macOS 26+): **AppKit / QuartzCore + CoreAudio AudioUnit + FFmpeg**, без JUCE. Приложение и все библиотеки FFmpeg упакованы в самодостаточный бандл `PlayZero.app`.
+## macOS build
 
-Что работает в macOS-версии:
+Native build for Apple Silicon (arm64, macOS 26+): **AppKit / QuartzCore + CoreAudio AudioUnit + FFmpeg**, no JUCE. The app and all FFmpeg libraries are bundled inside `PlayZero.app`.
 
-- запуск с файлом из Finder, перетаскивание файла на окно, один экземпляр приложения (повторный запуск переключает трек);
-- воспроизведение WAV, MP3, FLAC, OGG Vorbis, Opus, M4A/AAC, WavPack и других форматов FFmpeg через CoreAudio; плавные fade, seek, loop;
-- матовое стекло (`NSVisualEffectView`), те же ленты визуализации по живому FFT-спектру и громкости, тонкие штрихи громкости, выравнивание времени по полосе прокрутки;
-- компактный режим 519 × 44 DIP по двойному клику на заголовке и обратно по двойному клику по полосе;
-- примагничивание к краям видимой области экрана (10 точек), запоминание позиции окна;
-- контекстное меню: **Always on top**, **Focus on loading**, **Scale** (`50%`–`200%`), **Open File…**, **About** (полупрозрачное окно поверх плеера);
-- `Esc` закрывает плеер; `Space`, `←`/`→`, `↑`/`↓` работают как в Windows;
-- типы файлов (57 расширений) зарегистрированы в `Info.plist`: PlayZero появляется в Finder → «Открыть в программе…». Выбор программы по умолчанию выполняется через Finder → «Свойства» → «Открыть в программе» → PlayZero → «Изменить все…». Отдельного окна ассоциаций и режима «только в трее» в первой macOS-сборке нет.
+What works in the macOS build:
 
-Готовый архив для Mac: `dist/PlayZero-0.1.0-macOS-arm64.zip`. На тестовом Mac приложение установлено в `/Applications/PlayZero.app`.
+- open a file from Finder, drop a file onto the window, single-instance app (a second launch switches tracks);
+- playback of WAV, MP3, FLAC, OGG Vorbis, Opus, M4A/AAC, WavPack, and other FFmpeg formats through CoreAudio; smooth fades, seek, loop;
+- frosted glass (`NSVisualEffectView`), the same live FFT/volume visualizer ribbons, thin volume ticks, and time vertically aligned to the seek bar;
+- compact 519 × 44 DIP mode by double-clicking the title bar, and back by double-clicking the strip;
+- magnetic snapping to the visible screen edges (10 points), persisted window position;
+- context menu: **Always on top**, **Focus on loading**, **Scale** (`50%`–`200%`), **Open File…**, **About** (translucent overlay over the player);
+- `Esc` closes the player; `Space`, `←`/`→`, `↑`/`↓` work like on Windows;
+- file types (57 extensions) are declared in `Info.plist`, so PlayZero appears in Finder → Open With. To choose the default app, use Finder → Get Info → Open With → PlayZero → Change All. The first macOS build does not include the separate association dialog or tray-only mode.
 
-Сборка на Mac (требуются Xcode Command Line Tools и `brew install ffmpeg` — из Homebrew берутся только заголовки/библиотеки на этапе сборки, затем они копируются внутрь бандла):
+Ready macOS archive: `dist/PlayZero-0.1.0-macOS-arm64.zip`. On the test Mac the app is installed at `/Applications/PlayZero.app`.
+
+Building on Mac (requires Xcode Command Line Tools and `brew install ffmpeg`; Homebrew provides headers/libraries at build time, then they are copied into the bundle):
 
 ```zsh
-cd ~/playzero-mac
+cd PlayZero
 zsh mac/build.sh
 open dist/PlayZero.app
 ```
 
-Исходники macOS-версии: `mac/PlayZeroMac.mm` (интерфейс и логика окна), `mac/AudioEngine.mm` (декодер FFmpeg + CoreAudio AudioUnit + FFT), `mac/Info.plist`, `mac/bundle_deps.py` (упаковка dylib в `Contents/Frameworks`), `mac/build.sh`.
+macOS sources: `mac/PlayZeroMac.mm` (window UI and behavior), `mac/AudioEngine.mm` (FFmpeg decoder + CoreAudio AudioUnit + FFT), `mac/Info.plist`, `mac/bundle_deps.py` (copies dylibs into `Contents/Frameworks`), `mac/build.sh`.
 
-Диагностика на Mac: `PLAYZERO_NULL_AUDIO=1` — тихий тестовый рендер, `PLAYZERO_LOG=/tmp/pz.log` — журнал, `PLAYZERO_SNAPSHOT=/tmp/pz.png` — сохранить снимок окна (полезно при тестировании по SSH без доступа к записи экрана).
+macOS diagnostics: `PLAYZERO_NULL_AUDIO=1` for the silent test renderer, `PLAYZERO_LOG=/tmp/pz.log` for the log, `PLAYZERO_SNAPSHOT=/tmp/pz.png` to save a snapshot of the window (useful for SSH testing without screen-recording permission).
 
-## Поддерживаемые форматы
+## Supported formats
 
-Декодирование идёт через FFmpeg, поэтому поддерживаются все контейнеры/кодеки, которые есть в сборке FFmpeg: WAV, MP3, FLAC, OGG Vorbis, Opus, AAC/M4A, ALAC, WMA, AIFF, WavPack, Monkey's Audio (APE), TTA, TAK, AC3/EAC3/DTS, DSF/DFF, CAF/AU/AMR, трекерные модули (MOD/XM/IT/S3M через libopenmpt), игровые форматы (SID/NSF/SPC/VGM через libgme) и др.
+Decoding goes through FFmpeg, so all containers/codecs available in the FFmpeg build are supported: WAV, MP3, FLAC, OGG Vorbis, Opus, AAC/M4A, ALAC, WMA, AIFF, WavPack, Monkey's Audio (APE), TTA, TAK, AC3/EAC3/DTS, DSF/DFF, CAF/AU/AMR, tracker modules (MOD/XM/IT/S3M via libopenmpt), game formats (SID/NSF/SPC/VGM via libgme), and more.
 
-Проверено в этом билде (воспроизведение, перемотка, теги): **WAV, MP3, FLAC, M4A/AAC, OGG Vorbis, Opus, WavPack**; проверены Unicode-пути, файл без тегов, повреждённый файл.
+Verified in this build (playback, seeking, tags): **WAV, MP3, FLAC, M4A/AAC, OGG Vorbis, Opus, WavPack**; Unicode paths, an untagged file, and a corrupt file were also checked.
 
-Исключение из списка ассоциаций: **MIDI (`.mid`, `.midi`)** — синтезатор MIDI в билд не входит, поэтому эти расширения пока не предлагаются в окне ассоциаций. Остальные экзотические форматы из заметки включены в список, но их кодеки зависят от конкретной сборки FFmpeg и требуют отдельной проверки на реальных файлах.
+Associations exclude **MIDI (`.mid`, `.midi`)**: no MIDI synthesizer is bundled, so those extensions are not offered in the association dialog. Other exotic formats from the note are listed, but their codecs depend on the FFmpeg build and need testing with real files.
 
-## Сборка из исходников
+## Building from source (Windows)
 
-Требования: Windows 10/11 x64, Visual Studio 2022 с компонентом «Разработка классических приложений на C++», CMake 3.22+.
+Requirements: Windows 10/11 x64, Visual Studio 2022 with the Desktop development with C++ workload, CMake 3.22+.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\fetch-ffmpeg.ps1   # скачает FFmpeg LGPL shared в third_party\
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1         # Release-сборка в build\Release
+powershell -ExecutionPolicy Bypass -File scripts\fetch-ffmpeg.ps1   # downloads FFmpeg LGPL shared into third_party\
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1         # Release build into build\Release
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1       # dist\PlayZero + zip
 ```
 
-Структура проекта:
+Project layout:
 
-- `src/main.cpp` — окно, отрисовка, ввод, контекстное меню, About, интеграция с Проводником;
-- `src/audio_engine.*` — декодер FFmpeg, кольцевой буфер, WASAPI-рендер, плавные переходы, визуализация;
-- `src/association_dialog.*` — окно выбора ассоциаций;
-- `src/graphics.*` — DirectComposition/Direct2D поверх с fallback;
-- `src/settings.*` — настройки и реестр ассоциаций;
-- `src/formats.hpp` — список расширений;
-- `packaging/` — установщик/удалятель;
-- `resources/` — иконки приложения и ассоциированных файлов, исходник и версия ресурса;
-- `tools/make_icon.py` — генератор иконки приложения;
-- `tools/make_file_icon.py` — генератор иконки ассоциированных файлов из `resources/playzero-file-source.jpg`.
+- `src/main.cpp` — window, rendering, input, context menu, About, Explorer integration;
+- `src/audio_engine.*` — FFmpeg decoder, ring buffer, WASAPI rendering, fades, spectrum/visualizer;
+- `src/association_dialog.*` — file association picker dialog;
+- `src/graphics.*` — DirectComposition/Direct2D surface with fallback;
+- `src/settings.*` — settings and association registry;
+- `src/formats.hpp` — extension list;
+- `packaging/` — installer/uninstaller;
+- `resources/` — app and file icons, source artwork, and resource version info;
+- `tools/make_icon.py` — application icon generator;
+- `tools/make_file_icon.py` — associated-file icon generator based on `resources/playzero-file-source.jpg`.
 
-## Режимы для тестирования
+## Test modes
 
-- `PLAYZERO_NULL_AUDIO=1` — детерминированный «тихий» рендер (480 кадров каждые 10 мс) вместо WASAPI. Используется для автотестов и проверки логики на машинах без активного аудиовыхода.
-- `PLAYZERO_LOG=<путь к файлу>` — отладочный лог аудиодвижка (открытие трека, WASAPI, перемотка).
+- `PLAYZERO_NULL_AUDIO=1` — deterministic silent renderer (480 frames every 10 ms) instead of WASAPI. Used for automated tests and logic checks on machines without an active audio output.
+- `PLAYZERO_LOG=<file path>` — debug log for the audio engine and focus/launch behavior.
 
-## Известные ограничения первого билда
+## Known limitations of the first build
 
-- Нет MIDI-синтезатора (`.mid`, `.midi`).
-- Нет отдельного эквалайзера и плейлиста — только заявленный минималистичный сценарий.
-- При отсутствии активного устройства вывода воспроизведение не стартует, пока устройство не появится; движок пытается переподключиться сам.
-- Windows 10: акриловый backdrop может не отображаться, используется тёмная подложка Direct2D.
-- Экзотические форматы зависят от FFmpeg-сборки и не все проверены на реальных образцах.
+- No MIDI synthesizer (`.mid`, `.midi`).
+- No separate equalizer or playlist — just the intended minimal scenario.
+- If no audio output device is available, playback does not start until one appears; the engine retries automatically.
+- Windows 10: the acrylic backdrop may not be displayed; a dark Direct2D tint is used instead.
+- Exotic formats depend on the FFmpeg build and have not all been tested with real samples.
+- The macOS build targets Apple Silicon and macOS 26+; its first version does not include tray-only mode or the association dialog.
 
-## Лицензии
+## Licenses
 
-- Код PlayZero — проект Ilya Orange.
-- FFmpeg распространяется под LGPL (см. `FFmpeg-LICENSE.txt` рядом с исполняемым файлом); используется динамическая сборка BtbN LGPL shared.
+- PlayZero code — project by Ilya Orange.
+- FFmpeg is distributed under the LGPL (see `FFmpeg-LICENSE.txt` next to the executable); the build uses the BtbN LGPL shared build.
