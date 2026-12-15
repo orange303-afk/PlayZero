@@ -1,6 +1,8 @@
 # PlayZero 0.1.0
 
-A minimal audio player for Windows and macOS: a compact frosted-glass window, live audio-reactive waves, and instant playback.
+It's just a player. It opens an audio file and plays it. Once or on repeat. You press Esc, and it closes. No playlists, no cloud services, no plugins, no skins. It uses 25 MB of RAM and less than 0.1% CPU.
+
+It's just a player.
 
 <img width="649" height="176" alt="image" src="https://github.com/user-attachments/assets/822193c3-215b-456a-94af-49088eba7a1c" />
 
