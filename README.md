@@ -2,7 +2,7 @@
 
 A minimal audio player for Windows and macOS: a compact frosted-glass window, live audio-reactive waves, and instant playback.
 
-<img width="651" height="185" alt="image" src="https://github.com/user-attachments/assets/32c69dbc-2b33-441a-ac82-d401e460ff6c" />
+<img width="649" height="176" alt="image" src="https://github.com/user-attachments/assets/822193c3-215b-456a-94af-49088eba7a1c" />
 
 The Windows build is native C++20: **Win32 + Direct2D/DirectWrite + DirectComposition**, audio through **WASAPI shared mode**, decoding through **FFmpeg** (LGPL shared build). JUCE is not used.
 
