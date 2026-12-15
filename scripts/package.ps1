@@ -21,6 +21,7 @@ $files = @(
 foreach ($file in $files) {
     Copy-Item (Join-Path $release $file) (Join-Path $dist $file) -Force
 }
+Copy-Item (Join-Path $root 'THIRD_PARTY_NOTICES.txt') (Join-Path $dist 'THIRD_PARTY_NOTICES.txt') -Force
 Copy-Item (Join-Path $root 'packaging\install.ps1') $dist -Force
 Copy-Item (Join-Path $root 'packaging\Uninstall.ps1') $dist -Force
 Copy-Item (Join-Path $root 'packaging\Install.cmd') $dist -Force

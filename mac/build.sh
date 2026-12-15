@@ -4,10 +4,19 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Applications/CMake.app/Contents/bin:$PATH"
 
 BREW_PREFIX="${HOMEBREW_PREFIX:-/opt/homebrew}"
-if [[ ! -f "$BREW_PREFIX/include/libavformat/avformat.h" ]]; then
-  echo "FFmpeg development headers not found in $BREW_PREFIX/include (brew install ffmpeg)" >&2
+FFMPEG_PREFIX="${PLAYZERO_FFMPEG_PREFIX:-}"
+if [[ -z "$FFMPEG_PREFIX" ]]; then
+  if [[ -f "$ROOT/third_party/ffmpeg-mac/include/libavformat/avformat.h" ]]; then
+    FFMPEG_PREFIX="$ROOT/third_party/ffmpeg-mac"
+  else
+    FFMPEG_PREFIX="$BREW_PREFIX"
+  fi
+fi
+if [[ ! -f "$FFMPEG_PREFIX/include/libavformat/avformat.h" ]]; then
+  echo "FFmpeg development headers not found in $FFMPEG_PREFIX/include. Run mac/build-ffmpeg.sh or brew install ffmpeg." >&2
   exit 1
 fi
+echo "FFmpeg prefix: $FFMPEG_PREFIX"
 
 BUILD="$ROOT/build-mac"
 DIST="$ROOT/dist"
@@ -20,9 +29,9 @@ ARCH="$(uname -m)"
 MIN_OS="26.0"
 echo "Building PlayZero for macOS ($ARCH)..."
 "$CXX" -std=c++20 -O2 -fobjc-arc -arch "$ARCH" -mmacosx-version-min="$MIN_OS" \
-  -I"$ROOT/mac" -I"$BREW_PREFIX/include" \
+  -I"$ROOT/mac" -I"$FFMPEG_PREFIX/include" \
   "$ROOT/mac/PlayZeroMac.mm" "$ROOT/mac/AudioEngine.mm" \
-  -L"$BREW_PREFIX/lib" -Wl,-rpath,"$BREW_PREFIX/lib" \
+  -L"$FFMPEG_PREFIX/lib" -Wl,-rpath,"$FFMPEG_PREFIX/lib" \
   -lavcodec -lavformat -lavutil -lswresample \
   -framework Cocoa -framework QuartzCore -framework AudioToolbox -framework AudioUnit -framework CoreAudio -framework CoreFoundation \
   -o "$APP/Contents/MacOS/PlayZero"
@@ -46,6 +55,7 @@ cp "$ROOT/mac/Info.plist" "$APP/Contents/Info.plist"
 echo -n "APPL????" > "$APP/Contents/PkgInfo"
 if [[ -f "$ROOT/README.md" ]]; then cp "$ROOT/README.md" "$APP/Contents/Resources/README.md"; fi
 if [[ -f "$ROOT/FFmpeg-LICENSE.txt" ]]; then cp "$ROOT/FFmpeg-LICENSE.txt" "$APP/Contents/Resources/FFmpeg-LICENSE.txt"; fi
+if [[ -f "$ROOT/THIRD_PARTY_NOTICES.txt" ]]; then cp "$ROOT/THIRD_PARTY_NOTICES.txt" "$APP/Contents/Resources/THIRD_PARTY_NOTICES.txt"; fi
 
 # Ad-hoc sign the bundled dylibs and the app for Apple Silicon.
 for f in "$APP"/Contents/Frameworks/*.dylib; do

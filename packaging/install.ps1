@@ -31,6 +31,7 @@ $files = @(
     'avutil-60.dll',
     'swresample-6.dll',
     'FFmpeg-LICENSE.txt',
+    'THIRD_PARTY_NOTICES.txt',
     'README.md',
     'TESTING.md',
     'Uninstall.ps1',

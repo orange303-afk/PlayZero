@@ -62,7 +62,7 @@ You can also run `build\Release\PlayZero.exe` without installing it (the FFmpeg 
 
 ## macOS build
 
-Native build for Apple Silicon (arm64, macOS 26+): **AppKit / QuartzCore + CoreAudio AudioUnit + FFmpeg**, no JUCE. The app and all FFmpeg libraries are bundled inside `PlayZero.app`.
+Native build for Apple Silicon (arm64, macOS 27.2+): **AppKit / QuartzCore + CoreAudio AudioUnit + FFmpeg**, no JUCE. The app and all FFmpeg libraries are bundled inside `PlayZero.app`.
 
 What works in the macOS build:
 
@@ -77,13 +77,16 @@ What works in the macOS build:
 
 Ready macOS archive: `dist/PlayZero-0.1.0-macOS-arm64.zip`. On the test Mac the app is installed at `/Applications/PlayZero.app`.
 
-Building on Mac (requires Xcode Command Line Tools and `brew install ffmpeg`; Homebrew provides headers/libraries at build time, then they are copied into the bundle):
+Building on Mac requires Xcode Command Line Tools and a few Homebrew build dependencies (`brew install libopenmpt game-music-emu libvorbis opus lame`). The build is self-contained at runtime: all non-system libraries are copied into `Contents/Frameworks` and rewritten to `@rpath`.
 
 ```zsh
 cd PlayZero
-zsh mac/build.sh
+zsh mac/build-ffmpeg.sh   # builds audio-focused FFmpeg with libopenmpt + libgme into third_party/ffmpeg-mac
+zsh mac/build.sh          # builds dist/PlayZero.app
 open dist/PlayZero.app
 ```
+
+`mac/build-ffmpeg.sh` downloads FFmpeg 8.1.2, enables all native demuxers/decoders plus libopenmpt (trackers), libgme (game music), Vorbis, Opus and LAME, and installs shared libraries under `third_party/ffmpeg-mac`. `mac/build.sh` automatically prefers that prefix; if it is absent it falls back to Homebrew's `ffmpeg` (which may lack tracker/game-music decoders).
 
 macOS sources: `mac/PlayZeroMac.mm` (window UI and behavior), `mac/AudioEngine.mm` (FFmpeg decoder + CoreAudio AudioUnit + FFT), `mac/Info.plist`, `mac/bundle_deps.py` (copies dylibs into `Contents/Frameworks`), `mac/build.sh`.
 
@@ -93,7 +96,7 @@ macOS diagnostics: `PLAYZERO_NULL_AUDIO=1` for the silent test renderer, `PLAYZE
 
 Decoding goes through FFmpeg, so all containers/codecs available in the FFmpeg build are supported: WAV, MP3, FLAC, OGG Vorbis, Opus, AAC/M4A, ALAC, WMA, AIFF, WavPack, Monkey's Audio (APE), TTA, TAK, AC3/EAC3/DTS, DSF/DFF, CAF/AU/AMR, tracker modules (MOD/XM/IT/S3M via libopenmpt), game formats (SID/NSF/SPC/VGM via libgme), and more.
 
-Verified in this build (playback, seeking, tags): **WAV, MP3, FLAC, M4A/AAC, OGG Vorbis, Opus, WavPack**; Unicode paths, an untagged file, and a corrupt file were also checked.
+Verified in this build (playback, seeking, tags): **WAV, MP3, FLAC, M4A/AAC, OGG Vorbis, Opus, WavPack**; Unicode paths, an untagged file, and a corrupt file were also checked. Tracker modules (via libopenmpt, `.mod` tested) and game music (via libgme, `.vgm` tested) are included in both release packages; the verified list covers WAV, MP3, FLAC, M4A/AAC, OGG Vorbis, Opus, WavPack, MOD and VGM.
 
 Associations exclude **MIDI (`.mid`, `.midi`)**: no MIDI synthesizer is bundled, so those extensions are not offered in the association dialog. Other exotic formats from the note are listed, but their codecs depend on the FFmpeg build and need testing with real files.
 
@@ -118,7 +121,9 @@ Project layout:
 - `packaging/` — installer/uninstaller;
 - `resources/` — app and file icons, source artwork, and resource version info;
 - `tools/make_icon.py` — application icon generator;
-- `tools/make_file_icon.py` — associated-file icon generator based on `resources/playzero-file-source.jpg`.
+- `tools/make_file_icon.py` — associated-file icon generator based on `resources/playzero-file-source.jpg`;
+- `mac/` — native macOS AppKit/CoreAudio sources, Info.plist, dependency bundler, and FFmpeg/app build scripts;
+- `THIRD_PARTY_NOTICES.txt` — third-party component notices.
 
 ## Test modes
 
@@ -132,7 +137,7 @@ Project layout:
 - If no audio output device is available, playback does not start until one appears; the engine retries automatically.
 - Windows 10: the acrylic backdrop may not be displayed; a dark Direct2D tint is used instead.
 - Exotic formats depend on the FFmpeg build and have not all been tested with real samples.
-- The macOS build targets Apple Silicon and macOS 26+; its first version does not include tray-only mode or the association dialog.
+- The macOS build targets Apple Silicon and macOS 27.2+; its first version does not include tray-only mode or the association dialog.
 
 ## Licenses
 

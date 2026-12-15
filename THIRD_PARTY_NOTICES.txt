@@ -1,0 +1,24 @@
+PlayZero - third-party components
+=================================
+
+FFmpeg (libavcodec, libavformat, libavutil, libswresample)
+  License: GNU Lesser General Public License (LGPL) 2.1 or later.
+  Full license text: FFmpeg-LICENSE.txt (also inside the app bundle).
+  Source: https://ffmpeg.org/
+
+The release builds enable the following additional decoding libraries:
+  - libopenmpt (tracker music: MOD, XM, IT, S3M and other module formats)
+    License: BSD 3-Clause. Source: https://lib.openmpt.org/
+  - game-music-emu / libgme (SID, NSF, SPC, VGM, GBS and other game music formats)
+    License: GNU Lesser General Public License (LGPL) 2.1.
+    Source: https://github.com/libgme/game-music-emu
+  - libvorbis / libogg (Ogg Vorbis) - BSD 3-Clause. Source: https://xiph.org/
+  - libopus (Opus) - BSD 3-Clause. Source: https://opus-codec.org/
+  - LAME (MP3 encoding; Windows build) - GNU LGPL 2.0.
+  - mpg123 (MP3 decoding; macOS build) - GNU LGPL 2.1. Source: https://www.mpg123.de/
+
+The Windows package includes the BtbN FFmpeg LGPL shared build.
+The macOS package includes a self-contained copy of FFmpeg and its non-system
+dynamic libraries in PlayZero.app/Contents/Frameworks.
+
+FFmpeg is dynamically linked; PlayZero does not modify the FFmpeg libraries.
