@@ -2,6 +2,9 @@
 
 A minimal audio player for Windows and macOS: a compact frosted-glass window, live audio-reactive waves, and instant playback.
 
+<img width="657" height="183" alt="image" src="https://github.com/user-attachments/assets/9b1df1d6-8f9c-4645-b03c-dca54bb7b4ab" />
+
+
 The Windows build is native C++20: **Win32 + Direct2D/DirectWrite + DirectComposition**, audio through **WASAPI shared mode**, decoding through **FFmpeg** (LGPL shared build). JUCE is not used.
 
 The macOS build is native **AppKit / QuartzCore + CoreAudio AudioUnit + FFmpeg**, also without JUCE. The app and all required FFmpeg libraries are packaged into a self-contained `PlayZero.app` bundle.
